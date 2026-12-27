@@ -1,0 +1,9 @@
+.env
+*.db
+.git
+__pycache__
+*.jsonl
+
+.venv
+.pytest_cache
+writeback_evidence

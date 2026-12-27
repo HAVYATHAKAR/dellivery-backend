@@ -1,0 +1,4 @@
+body{font:15px system-ui,sans-serif;max-width:960px;margin:24px auto;padding:0 12px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}
+input,select,button{font:inherit;padding:4px 8px;margin:2px}pre{white-space:pre-wrap;background:#f4f4f4;padding:8px}
+.customer{text-align:right}

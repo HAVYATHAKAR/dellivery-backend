@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Delivery chat</title><link rel="stylesheet" href="style.css">
+<h1>Delivery chat</h1><div id="log"></div>
+<form id="f"><input id="t" size="50" maxlength="1000" autocomplete="off" required><button>Send</button></form>
+<script>
+const url = "/api/chat/" + encodeURIComponent(location.hash.slice(1));
+async function load(options) {
+  const r = await fetch(url, options);
+  if (!r.ok) { log.textContent = "Chat unavailable (" + r.status + ")"; return; }
+  log.replaceChildren(...(await r.json()).messages.map(m => {
+    const p = document.createElement("p"); p.className = m.sender; p.textContent = m.text; return p; }));
+}
+f.onsubmit = e => { e.preventDefault(); const text = t.value; t.value = "";
+  load({method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})}); };
+load(); setInterval(load, 5000);
+</script>

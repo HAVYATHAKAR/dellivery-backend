@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ops</title><link rel="stylesheet" href="style.css">
+<h1>Ops console</h1>
+<input id="token" type="password" placeholder="Admin token">
+<input id="awb" placeholder="AWB">
+<select id="state"><option value="">any state</option><option>AWAITING_DETAILS</option><option>AWAITING_CONFIRMATION</option><option>RESOLVED</option><option>NEEDS_OPS</option><option>HUMAN_TAKEOVER</option><option>CLOSED</option><option>OPTED_OUT</option></select>
+<select id="act"><option value="">any action</option><option>done</option><option>failed</option><option>unknown</option><option>pending</option></select>
+<button id="go">Load</button>
+<pre id="metrics"></pre><table id="list"></table>
+<div id="detail" hidden><h2>Conversation</h2>
+<button data-a="takeover">Take over</button><button data-a="release">Release</button>
+<input id="msg" placeholder="Operator message"><button id="send">Send</button>
+<p id="warn" role="alert" hidden><b>TMS write unconfirmed.</b> Do not repeat it. Re-read the TMS, or check there and record the result.
+<button id="rec">Re-read TMS</button> <button data-r="done">Verified done</button> <button data-r="failed">Verified not applied</button></p>
+<p><a id="link" target="_blank">Customer chat link</a></p><pre id="info"></pre></div>
+<script>
+let current;
+async function api(path, method = "GET", body) {
+  const r = await fetch("/api/ops/" + path, {method, body: body && JSON.stringify(body),
+    headers: {"X-Admin-Token": token.value, "Content-Type": "application/json"}});
+  if (!r.ok) { alert("Request failed: " + r.status); throw r; }
+  return r.json();
+}
+async function load() {
+  metrics.textContent = JSON.stringify(await api("metrics"), null, 1);
+  const rows = await api("shipments?" + new URLSearchParams({awb: awb.value, state: state.value, action_status: act.value}));
+  const cols = ["awb", "reason", "lang", "state", "outcome"];
+  list.replaceChildren();
+  const head = list.insertRow(); cols.forEach(k => head.appendChild(document.createElement("th")).textContent = k);
+  rows.forEach(x => { const tr = list.insertRow(); cols.forEach(k => tr.insertCell().textContent = x[k] ?? ""); tr.onclick = () => open_(x.id); });
+}
+async function open_(id) {
+  current = id; detail.hidden = false; link.href = "chat.html#" + id;
+  const d = await api("conversations/" + id), when = a => new Date(a * 1000).toLocaleString();
+  warn.hidden = !d.actions.some(a => a.status === "unknown" || a.status === "pending");
+  info.textContent = "State: " + d.state + "\n\nMessages\n" + d.messages.map(m => m.sender + ": " + m.text).join("\n")
+    + "\n\nActions\n" + d.actions.map(a => a.op + " " + a.status).join("\n")
+    + "\n\nTimeline\n" + d.timeline.map(e => when(e.at) + "  " + e.type + " " + (e.detail || "")).join("\n");
+}
+go.onclick = load;
+rec.onclick = async () => { const r = await api(`conversations/${current}/reconcile`, "POST"); alert("TMS read result: " + r.status); open_(current); load(); };
+document.querySelectorAll("[data-r]").forEach(b => b.onclick = async () => {
+  if (!confirm("Record this action as " + b.dataset.r + "? Only do this after checking the TMS.")) return;
+  await api(`conversations/${current}/resolve`, "POST", {status: b.dataset.r}); open_(current); load(); });
+document.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { await api(`conversations/${current}/${b.dataset.a}`, "POST"); open_(current); load(); });
+send.onclick = async () => { await api(`conversations/${current}/messages`, "POST", {text: msg.value}); msg.value = ""; open_(current); };
+</script>

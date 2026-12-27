@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LLM settings</title><link rel="stylesheet" href="style.css">
+<h1>LLM provider</h1>
+<p><input id="token" type="password" placeholder="Tenant token"> <button id="show">Show active</button></p>
+<p><select id="provider"><option>groq</option><option>openai</option><option>gemini</option><option>anthropic</option></select>
+<input id="model" placeholder="Model ID"> <input id="key" type="password" placeholder="API key" autocomplete="off">
+<input id="brand" placeholder="Brand (optional)">
+<label><input id="fallback" type="checkbox"> Use the platform Groq key if mine fails</label></p>
+<button id="test">Test connection</button><button id="save">Save / replace</button><button id="remove">Remove</button>
+<pre id="out"></pre>
+<script>
+async function api(path, method = "GET", body) {
+  const r = await fetch("/api/settings/llm" + path, {method, body: body && JSON.stringify(body),
+    headers: {"X-Tenant-Token": token.value, "Content-Type": "application/json"}});
+  out.textContent = r.status + " " + JSON.stringify(await r.json().catch(() => ({})), null, 1);
+}
+const form = () => ({provider: provider.value, model: model.value, api_key: key.value, brand: brand.value, fallback: fallback.checked});
+show.onclick = () => api("");
+test.onclick = () => api("/test", "POST", form());
+save.onclick = async () => { await api("", "PUT", form()); key.value = ""; };
+remove.onclick = () => api("?brand=" + encodeURIComponent(brand.value), "DELETE");
+</script>

@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]  # private: reach it through an SSH tunnel or HTTPS proxy
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/ndr.db
+      POLL_TMS: "false"
+      ENABLE_EVAL_ENDPOINTS: "${STAGING_ENABLE_EVAL:-false}"
+    volumes: ["ndrdata:/data"]
+volumes:
+  ndrdata:

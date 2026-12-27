@@ -1,0 +1,6 @@
+.env
+*.db
+data/
+*.jsonl
+__pycache__/
+writeback_evidence/

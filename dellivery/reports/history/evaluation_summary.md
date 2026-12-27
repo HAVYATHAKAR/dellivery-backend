@@ -1,0 +1,20 @@
+> HISTORICAL. Superseded by reports/FINAL_BACKEND_COMPLETION_REPORT.md and reports/FINAL_HANDOFF.md.
+
+# Offline evaluation (rules only)
+
+- action:address_update: 55/55
+- action:close_politely: 20/20
+- action:no_promise: 17/17
+- action:no_reply: 21/21
+- action:opt_out: 15/15
+- action:prepaid: 31/31
+- action:reattempt: 97/97
+- action:redirect: 18/18
+- action:rto: 26/26
+- all: 300/300
+- lang:en: 94/94
+- lang:hi: 69/69
+- lang:hinglish: 88/88
+- lang:ta: 49/49
+
+Failed: none
